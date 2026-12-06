@@ -109,6 +109,7 @@ export function Quiz({ provider, demo, onFinish }: { provider: QuestionProvider;
             <p className="muted mt-2 leading-7">{error}</p>
             <div className="mt-4 flex gap-2">
               <button className="btn-primary" onClick={() => void fetchNext(session)}>جرّب مرة ثانية</button>
+              <button className="btn-ghost" onClick={() => navigate('/settings')}>الإعدادات</button>
               {session.cursor > 0 && <button className="btn-ghost" onClick={back}>→ رجوع</button>}
             </div>
           </div>
