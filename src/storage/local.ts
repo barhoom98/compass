@@ -1,5 +1,5 @@
 import type { Session } from '../types'
-import type { StoredReport } from '../ai/schemas'
+import type { StoredReport } from '../engine/reportSchema'
 
 /** كل البيانات بتنحفظ على هالجهاز بس. ما في أي سيرفر. */
 const K = {
@@ -20,9 +20,8 @@ function read<T>(key: string): T | null {
 const write = (key: string, value: unknown) => localStorage.setItem(key, JSON.stringify(value))
 
 export const storage = {
-  getApiKey: () => localStorage.getItem(K.apiKey) ?? '',
-  setApiKey: (k: string) => localStorage.setItem(K.apiKey, k.trim()),
-  clearApiKey: () => localStorage.removeItem(K.apiKey),
+  /** نسخة قديمة كان فيها مفتاح API: منمسحه إذا موجود */
+  purgeLegacyKey: () => localStorage.removeItem(K.apiKey),
 
   getSession: () => {
     const s = read<Session>(K.session)
@@ -40,7 +39,7 @@ export const storage = {
   },
 }
 
-/** تصدير الأجوبة والتقرير كملف JSON (بدون المفتاح أبداً) */
+/** تصدير الأجوبة والتقرير كملف JSON */
 export function exportJson() {
   const data = {
     app: 'ابدأ بهذا',

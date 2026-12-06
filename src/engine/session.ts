@@ -20,7 +20,7 @@ export function newSession(): Session {
 export const adaptiveCount = (s: Session) => s.steps.filter((x) => x.question.source !== 'ipip').length
 export const answeredCount = (s: Session) => s.steps.filter((x) => x.answer).length
 export const estimatedTotal = (s: Session) =>
-  Math.max(IPIP_QUESTIONS.length + ADAPTIVE_TARGET, s.steps.length + (s.status === 'done' ? 0 : 1))
+  Math.max(IPIP_QUESTIONS.length + (s.estimate ?? ADAPTIVE_TARGET), s.steps.length + (s.status === 'done' ? 0 : 1))
 
 /** إذا وصلنا نقطة إدراج مجموعة IPIP، رجّع العبارات الجاية (مع جواب سابق إن وجد) */
 export function pendingIpipBlock(s: Session): Step[] {

@@ -1,4 +1,4 @@
-import type { Report } from '../ai/schemas'
+import type { Report } from '../engine/reportSchema'
 import type { TraitScore } from '../engine/bigfive'
 import { TRAITS } from '../engine/bigfive'
 
@@ -70,7 +70,8 @@ export function CapacityGauge({ capacity }: { capacity: Report['capacity'] }) {
 export const ideaTotal = (i: Report['ideas'][number]) => i.fit + i.skill + i.time_to_income + i.cost + i.enjoyment
 
 export function IdeasTable({ ideas }: { ideas: Report['ideas'] }) {
-  const sorted = [...ideas].sort((a, b) => ideaTotal(b) - ideaTotal(a))
+  // الترتيب جاي من محرك التقرير: الأولى هي الموصى فيها
+  const sorted = ideas
   const cols: [keyof Report['ideas'][number], string][] = [
     ['fit', 'الملاءمة لشخصيتك'], ['skill', 'المهارة'], ['time_to_income', 'سرعة أول دخل'], ['cost', 'قلة التكلفة'], ['enjoyment', 'المتعة'],
   ]
@@ -88,7 +89,7 @@ export function IdeasTable({ ideas }: { ideas: Report['ideas'] }) {
           {sorted.map((i, idx) => (
             <tr key={i.name} className={idx === 0 ? 'bg-ember-soft dark:bg-ember/15' : ''}>
               <td className="rounded-s-xl border-t border-line py-3 ps-3 align-top dark:border-night-line">
-                <div className="font-medium">{i.name}</div>
+                <div className="font-medium">{i.name}{idx === 0 && <span className="ms-2 rounded-full bg-ember px-2 py-0.5 text-[11px] text-white">الموصى فيها</span>}</div>
                 <div className="muted mt-0.5 text-xs leading-5">{i.note}</div>
               </td>
               {cols.map(([k]) => (
@@ -101,7 +102,7 @@ export function IdeasTable({ ideas }: { ideas: Report['ideas'] }) {
           ))}
         </tbody>
       </table>
-      <p className="muted mt-2 text-xs">كل معيار من 5، والأعلى دائماً أحسن (يعني 5 بالتكلفة = أرخص).</p>
+      <p className="muted mt-2 text-xs leading-5">كل معيار من 5، والأعلى دائماً أحسن (5 بالتكلفة = أرخص). «الملاءمة لشخصيتك» محسوبة من سماتك وطريقة تعبيرك، والباقي من تقييمك. الترتيب بياخد كمان بعين الاعتبار استعجالك على الدخل والفكرة اللي اخترتها لما طلبت منك تختار وحدة.</p>
     </div>
   )
 }

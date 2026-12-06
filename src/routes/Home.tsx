@@ -11,7 +11,6 @@ export function Home() {
   const [confirmReset, setConfirmReset] = useState(false)
   const session = storage.getSession()
   const report = storage.getReport()
-  const hasKey = !!storage.getApiKey()
   const inProgress = session && session.status === 'in_progress' && answeredCount(session) > 0
 
   return (
@@ -36,18 +35,11 @@ export function Home() {
               <button className="btn-ghost" onClick={() => setConfirmReset(true)}>ابدأ من جديد</button>
             </>
           ) : (
-            <button className="btn-accent text-lg" onClick={() => navigate('/quiz')}>ابدأ · حوالي 13 دقيقة</button>
+            <button className="btn-accent text-lg" onClick={() => navigate('/quiz')}>ابدأ · حوالي 15 دقيقة</button>
           )}
           {report && <button className="btn-primary" onClick={() => navigate('/report')}>شوف تقريري</button>}
         </div>
 
-        {!hasKey && (
-          <p className="muted mt-4 text-sm">
-            بدون مفتاح، التطبيق بيشتغل بوضع تجريبي.{' '}
-            <button className="text-ember underline underline-offset-4" onClick={() => navigate('/settings')}>حط مفتاح Claude</button>{' '}
-            عشان تصير الأسئلة والتقرير حقيقية.
-          </p>
-        )}
       </section>
 
       <section className="card p-6 sm:p-8">
@@ -61,7 +53,7 @@ export function Home() {
           ))}
         </ol>
         <div className="muted mt-6 grid gap-3 border-t border-line pt-5 text-sm leading-6 sm:grid-cols-3 dark:border-night-line">
-          <p><strong className="text-ink dark:text-night-ink">بيانات على جهازك بس.</strong> الأجوبة والمفتاح ما بيطلعوا لأي مكان غير Claude.</p>
+          <p><strong className="text-ink dark:text-night-ink">بيانات على جهازك بس.</strong> كلشي بيتحسب محلياً، وما في أي اتصال خارجي.</p>
           <p><strong className="text-ink dark:text-night-ink">صراحة مع دفء.</strong> إذا بتبالغ بتقدير وقتك، رح تسمعها بلطف.</p>
           <p><strong className="text-ink dark:text-night-ink">كل حكم مع دليله.</strong> من أجوبتك أنت، مش تخمين.</p>
         </div>
@@ -70,7 +62,7 @@ export function Home() {
       <Disclaimer className="mt-6" />
 
       <ConfirmDialog open={confirmReset} danger title="ابدأ من جديد؟"
-        body="رح تنمسح كل الأجوبة والتقرير من هالجهاز. المفتاح بيضل. إذا بدك نسخة، صدّرها من الإعدادات أول."
+        body="رح تنمسح كل الأجوبة والتقرير من هالجهاز. إذا بدك نسخة، صدّرها من الإعدادات أول."
         confirmLabel="امسح وابدأ" onCancel={() => setConfirmReset(false)}
         onConfirm={() => { storage.resetProgress(); setConfirmReset(false); force((n) => n + 1); navigate('/quiz') }} />
     </div>

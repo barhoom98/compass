@@ -14,8 +14,8 @@ export const AXES: { key: Axis; label: string; short: string }[] = [
 export const axisLabel = (a: Axis) => AXES.find((x) => x.key === a)?.label ?? a
 
 /** عدد الأسئلة التكيفية المستهدف (بدون عبارات Mini-IPIP) */
-export const ADAPTIVE_TARGET = 22
-export const ADAPTIVE_MAX = 26
+export const ADAPTIVE_TARGET = 26
+export const ADAPTIVE_MAX = 40
 /** أقل عدد أسئلة تكيفية قبل ما يُسمح للمحلل يقول «خلصنا» */
 export const ADAPTIVE_MIN = 18
 /** الحد الأدنى لكل محور قبل الإنهاء */

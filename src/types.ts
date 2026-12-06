@@ -8,7 +8,7 @@ export type Axis =
   | 'social'
   | 'resources'
 
-export type QuestionType = 'single' | 'multi' | 'scale' | 'text'
+export type QuestionType = 'single' | 'multi' | 'scale' | 'text' | 'rating'
 
 export type Trait = 'E' | 'A' | 'C' | 'N' | 'O'
 
@@ -22,11 +22,27 @@ export interface Question {
   why_asking: string
   /** نصوص طرفي المقياس (للنوع scale) */
   scale_labels?: [string, string]
-  source: 'ai' | 'ipip' | 'mock'
+  source: 'bank' | 'ipip'
   ipip?: { trait: Trait; reverse: boolean }
+  /** لأسئلة تقييم الفكرة (type = rating) */
+  rating?: RatingSpec
+}
+
+export interface RatingField {
+  key: string
+  label: string
+  kind: 'chips' | 'scale'
+  options?: string[]
+  scale_labels?: [string, string]
+}
+export interface RatingSpec {
+  idea: string
+  fields: RatingField[]
 }
 
 export interface Answer {
+  /** لأسئلة rating: المفتاح → رقم (فهرس الخيار أو قيمة 1–5) */
+  rating?: Record<string, number>
   selected: string[]
   scale?: number
   other?: string
@@ -58,7 +74,7 @@ export interface Session {
   signals: Signal[]
   /** أجوبة IPIP محفوظة حتى لو انمسحت خطوات بعد الرجوع، عشان ما تنعاد */
   ipipMemory: Record<string, Answer>
-  /** أسئلة تكيفية انطلعت منها إشارات (عشان ما نعيد الاستخراج) */
-  extractedFrom?: string[]
   status: 'in_progress' | 'done'
+  /** تقدير عدد الأسئلة غير IPIP */
+  estimate?: number
 }

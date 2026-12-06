@@ -12,7 +12,7 @@ import { ProgressBar } from '../components/ProgressBar'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { navigate } from '../lib/router'
 
-export function Quiz({ provider, demo, onFinish }: { provider: QuestionProvider; demo: boolean; onFinish: (s: Session) => Promise<void> }) {
+export function Quiz({ provider, onFinish }: { provider: QuestionProvider; onFinish: (s: Session) => Promise<void> }) {
   const [session, setSession] = useState<Session>(() => storage.getSession() ?? newSession())
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -39,9 +39,9 @@ export function Quiz({ provider, demo, onFinish }: { provider: QuestionProvider;
     inflight.current = ctrl
     setLoading(true); setError(null)
     try {
-      const { signals, extracted = [], next } = await provider.next(s, ctrl.signal)
+      const { signals, next, estimate } = await provider.next(s, ctrl.signal)
       if (ctrl.signal.aborted) return
-      const withSignals = { ...s, signals: [...s.signals, ...signals], extractedFrom: [...(s.extractedFrom ?? []), ...extracted] }
+      const withSignals = { ...s, signals: [...s.signals, ...signals], estimate }
       if (next) return save(appendSteps(withSignals, [{ question: next }]))
       const rest = remainingIpip(withSignals)
       save(rest.length ? appendSteps(withSignals, rest) : { ...withSignals, status: 'done' })
@@ -92,12 +92,6 @@ export function Quiz({ provider, demo, onFinish }: { provider: QuestionProvider;
 
   return (
     <div className="mt-2">
-      {demo && (
-        <p className="no-print mb-4 rounded-2xl bg-ember-soft px-4 py-2.5 text-sm dark:bg-ember/15">
-          وضع تجريبي: الأسئلة ثابتة ومش متكيّفة.{' '}
-          <button className="font-medium text-ember underline underline-offset-4" onClick={() => navigate('/settings')}>حط مفتاح Claude</button>
-        </p>
-      )}
       <ProgressBar current={Math.min(session.cursor + 1, total)} total={total} axis={currentAxis} doneAxes={doneAxes} />
       <div className="mt-8 min-h-[22rem]">
         {step ? (
@@ -105,17 +99,16 @@ export function Quiz({ provider, demo, onFinish }: { provider: QuestionProvider;
             onSubmit={submit} onBack={session.cursor > 0 ? back : undefined} />
         ) : error ? (
           <div className="card rise p-6" role="alert">
-            <h2 className="font-bold">ما قدرت أجيب السؤال الجاي</h2>
+            <h2 className="font-bold">صار خطأ</h2>
             <p className="muted mt-2 leading-7">{error}</p>
             <div className="mt-4 flex gap-2">
               <button className="btn-primary" onClick={() => void fetchNext(session)}>جرّب مرة ثانية</button>
-              <button className="btn-ghost" onClick={() => navigate('/settings')}>الإعدادات</button>
               {session.cursor > 0 && <button className="btn-ghost" onClick={back}>→ رجوع</button>}
             </div>
           </div>
         ) : (
           <div className="rise" aria-live="polite" aria-busy={loading}>
-            <p className="muted text-sm">عم بفكّر بالسؤال الجاي بناءً على أجوبتك…</p>
+            <p className="muted text-sm">لحظة…</p>
             <div className="mt-3 h-8 w-4/5 animate-pulse rounded-xl bg-line dark:bg-night-line" />
             <div className="mt-6 space-y-2.5">
               {[0, 1, 2, 3].map((i) => <div key={i} className="h-14 animate-pulse rounded-2xl bg-line/60 dark:bg-night-line/60" />)}

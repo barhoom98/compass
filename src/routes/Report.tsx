@@ -1,10 +1,10 @@
 import { useState, type ReactNode } from 'react'
 import { storage, exportJson } from '../storage/local'
 import { scoreBigFive } from '../engine/bigfive'
-import { CapacityGauge, IdeasTable, TraitChart, ideaTotal } from '../components/ReportParts'
+import { CapacityGauge, IdeasTable, TraitChart } from '../components/ReportParts'
 import { Disclaimer } from '../components/Disclaimer'
 import { navigate } from '../lib/router'
-import type { Report as R } from '../ai/schemas'
+import type { Report as R } from '../engine/reportSchema'
 import type { TraitScore } from '../engine/bigfive'
 
 function Section({ n, title, children }: { n: number; title: string; children: ReactNode }) {
@@ -19,10 +19,11 @@ function Section({ n, title, children }: { n: number; title: string; children: R
   )
 }
 
-function toText(r: R, traits: TraitScore[]) {
+function toText(r: R, traits: TraitScore[], notes: string[]) {
   const cap = r.capacity.components.reduce((a, c) => a + c.score, 0)
   return [
     'ابدأ بهذا: تقريري',
+    ...(notes.length ? ['', 'بصراحة:', ...notes.map((n) => `- ${n}`)] : []),
     '',
     `التوصية: ${r.recommendation.start}`,
     ...r.recommendation.why.map((w) => `- ${w}`),
@@ -56,13 +57,12 @@ export function Report() {
   }
   const r = stored.report
   const traits = scoreBigFive(session)
-  const top = [...r.ideas].sort((a, b) => ideaTotal(b) - ideaTotal(a))[0]
 
   return (
     <div className="rise mt-2 space-y-5">
       <header className="pt-2">
         <p className="muted text-sm">تقريرك · {new Date(stored.createdAt).toLocaleDateString('ar', { dateStyle: 'long' })}</p>
-        {stored.model === 'mock' && <p className="mt-1 text-sm text-ember">بيانات تجريبية: التقرير الحقيقي بيجي من Claude بالمرحلة 3.</p>}
+        <p className="muted mt-1 text-xs">محسوب على جهازك بقواعد ثابتة وشفافة، بدون ذكاء اصطناعي.</p>
       </header>
 
       {/* البطاقة الأهم: التوصية أول إشي بيشوفه */}
@@ -72,16 +72,22 @@ export function Report() {
         <ul className="mt-5 space-y-2 leading-7 opacity-90">
           {r.recommendation.why.map((w) => <li key={w} className="flex gap-2"><span className="text-ember">●</span>{w}</li>)}
         </ul>
-        {top && <p className="mt-5 text-sm opacity-70">أعلى فكرة بالتقييم: {top.name} ({ideaTotal(top)}/25)</p>}
       </section>
 
       <div className="no-print flex flex-wrap gap-2">
         <button className="btn-primary" onClick={() => window.print()}>تصدير PDF</button>
         <button className="btn-ghost" onClick={async () => {
-          await navigator.clipboard.writeText(toText(r, traits)); setCopied(true); setTimeout(() => setCopied(false), 1800)
+          await navigator.clipboard.writeText(toText(r, traits, stored.notes ?? [])); setCopied(true); setTimeout(() => setCopied(false), 1800)
         }}>{copied ? 'انسخ ✓' : 'نسخ النتيجة'}</button>
         <button className="btn-ghost" onClick={exportJson}>تصدير JSON</button>
       </div>
+
+      {!!stored.notes?.length && (
+        <section className="rounded-3xl border-2 border-ember/40 p-6">
+          <h2 className="font-bold text-ember">بصراحة</h2>
+          <ul className="mt-3 space-y-2 leading-7">{stored.notes.map((n) => <li key={n}>{n}</li>)}</ul>
+        </section>
+      )}
 
       <Disclaimer />
 

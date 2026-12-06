@@ -17,6 +17,7 @@ export function QuestionCard({ question: q, initial, onSubmit, onBack }: Props) 
   const [otherOn, setOtherOn] = useState(!!initial?.other)
   const [other, setOther] = useState(initial?.other ?? '')
   const [text, setText] = useState(initial?.text ?? '')
+  const [rating, setRating] = useState<Record<string, number>>(initial?.rating ?? {})
   const [showWhy, setShowWhy] = useState(false)
   const otherRef = useRef<HTMLTextAreaElement>(null)
   const timer = useRef<number | undefined>(undefined)
@@ -29,6 +30,7 @@ export function QuestionCard({ question: q, initial, onSubmit, onBack }: Props) 
     scale,
     other: otherOn && other.trim() ? other.trim() : undefined,
     text: q.type === 'text' ? text.trim() : undefined,
+    rating: q.type === 'rating' ? rating : undefined,
     answeredAt: new Date().toISOString(),
     ...patch,
   })
@@ -36,6 +38,7 @@ export function QuestionCard({ question: q, initial, onSubmit, onBack }: Props) 
   const valid =
     q.type === 'scale' ? scale != null
     : q.type === 'text' ? text.trim().length >= 2
+    : q.type === 'rating' ? (q.rating?.fields ?? []).every((f) => rating[f.key] != null)
     : selected.length > 0 || (otherOn && other.trim().length > 0)
 
   /** تقدّم تلقائي للاختيار الواحد والمقياس: أسرع على الموبايل */
@@ -82,7 +85,7 @@ export function QuestionCard({ question: q, initial, onSubmit, onBack }: Props) 
 
   return (
     <div key={q.id} className="rise">
-      <p className="muted text-sm">{q.source === 'ipip' ? 'عبارة عنك' : axisLabel(q.axis)}{q.type === 'multi' && ' · اختار كل اللي بينطبق'}</p>
+      <p className="muted text-sm">{q.source === 'ipip' ? 'عبارة عنك' : axisLabel(q.axis)}{q.type === 'multi' && ' · اختار كل اللي بينطبق'}{q.type === 'rating' && ' · خمس تقييمات سريعة'}</p>
       <h1 className="mt-2 text-2xl leading-[1.6] font-bold sm:text-[1.7rem]">{q.question}</h1>
 
       <button onClick={() => setShowWhy((v) => !v)} className="mt-2 text-sm text-ember underline-offset-4 hover:underline" aria-expanded={showWhy}>
@@ -134,6 +137,38 @@ export function QuestionCard({ question: q, initial, onSubmit, onBack }: Props) 
           </div>
         )}
 
+        {q.type === 'rating' && q.rating && (
+          <div className="space-y-6">
+            {q.rating.fields.map((f) => (
+              <fieldset key={f.key}>
+                <legend className="mb-2 font-medium">{f.label}</legend>
+                {f.kind === 'chips' ? (
+                  <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={f.label}>
+                    {f.options!.map((o, i) => (
+                      <button key={o} role="radio" aria-checked={rating[f.key] === i} onClick={() => setRating((r) => ({ ...r, [f.key]: i }))}
+                        className={`rounded-full border px-3.5 py-2 text-sm transition ${rating[f.key] === i ? 'border-ember bg-ember text-white' : 'border-line bg-paper hover:border-ink/30 dark:border-night-line dark:bg-night-card'}`}>
+                        {o}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div>
+                    <div className="grid grid-cols-5 gap-2" role="radiogroup" aria-label={f.label}>
+                      {[1, 2, 3, 4, 5].map((v) => (
+                        <button key={v} role="radio" aria-checked={rating[f.key] === v} aria-label={`${f.label} ${v}`} onClick={() => setRating((r) => ({ ...r, [f.key]: v }))}
+                          className={`h-12 rounded-xl border font-bold tabular-nums transition ${rating[f.key] === v ? 'border-ember bg-ember text-white' : 'border-line bg-paper hover:border-ink/30 dark:border-night-line dark:bg-night-card'}`}>
+                          {v}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="muted mt-1 flex justify-between text-xs"><span>{f.scale_labels?.[0]}</span><span>{f.scale_labels?.[1]}</span></div>
+                  </div>
+                )}
+              </fieldset>
+            ))}
+          </div>
+        )}
+
         {q.type === 'text' && (
           <textarea value={text} onChange={(e) => setText(e.target.value)} rows={6} className="field leading-7"
             placeholder="خذ راحتك بالكتابة…" aria-label="جوابك" autoFocus />
@@ -143,7 +178,7 @@ export function QuestionCard({ question: q, initial, onSubmit, onBack }: Props) 
       <div className="no-print mt-8 flex items-center gap-2">
         {onBack && <button className="btn-ghost" onClick={onBack}>→ رجوع</button>}
         <div className="flex-1" />
-        {(q.type === 'multi' || q.type === 'text' || otherOn || (initial && q.type !== 'scale')) && (
+        {(q.type === 'multi' || q.type === 'text' || q.type === 'rating' || otherOn || (initial && q.type !== 'scale')) && (
           <button className="btn-primary min-w-32" disabled={!valid} onClick={() => onSubmit(build())}>التالي ←</button>
         )}
         {q.type === 'scale' && initial && (

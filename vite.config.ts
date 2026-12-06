@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite'
 const base = process.env.BASE_PATH ?? '/compass/'
 
 // سياسة أمان المحتوى: بتنضاف بالبناء النهائي بس (وضع التطوير بيحتاج سكربتات inline).
-// الاتصال الوحيد المسموح لبرّا هو api.anthropic.com.
+// ما في أي اتصال خارجي مسموح: كلشي محلي.
 const csp = (): Plugin => ({
   name: 'inject-csp',
   apply: 'build',
@@ -17,7 +17,7 @@ const csp = (): Plugin => ({
       "style-src 'self' 'unsafe-inline'",
       "font-src 'self' data:",
       "img-src 'self' data: blob:",
-      "connect-src 'self' https://api.anthropic.com",
+      "connect-src 'self'",
       "base-uri 'self'",
       "form-action 'none'",
     ].join('; ')
