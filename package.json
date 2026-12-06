@@ -1,5 +1,5 @@
 {
-  "name": "ibda-bihatha",
+  "name": "compass",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -9,9 +9,10 @@
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "scan-secrets": "node scripts/scan-secrets.mjs",
-    "e2e": "node e2e/smoke.mjs"
+    "e2e": "node e2e/smoke.mjs && node e2e/phase2.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
     "@fontsource/ibm-plex-sans-arabic": "^5.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

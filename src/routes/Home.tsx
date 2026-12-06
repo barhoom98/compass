@@ -43,7 +43,7 @@ export function Home() {
 
         {!hasKey && (
           <p className="muted mt-4 text-sm">
-            المرحلة الحالية بتشتغل ببيانات تجريبية.{' '}
+            بدون مفتاح، التطبيق بيشتغل بوضع تجريبي.{' '}
             <button className="text-ember underline underline-offset-4" onClick={() => navigate('/settings')}>حط مفتاح Claude</button>{' '}
             عشان تصير الأسئلة والتقرير حقيقية.
           </p>

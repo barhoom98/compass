@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
 // المسار الأساسي = اسم المستودع على GitHub Pages. ممكن تغيّره بمتغير BASE_PATH.
-const base = process.env.BASE_PATH ?? '/ibda-bihatha/'
+const base = process.env.BASE_PATH ?? '/compass/'
 
 // سياسة أمان المحتوى: بتنضاف بالبناء النهائي بس (وضع التطوير بيحتاج سكربتات inline).
 // الاتصال الوحيد المسموح لبرّا هو api.anthropic.com.

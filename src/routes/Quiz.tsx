@@ -12,7 +12,7 @@ import { ProgressBar } from '../components/ProgressBar'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { navigate } from '../lib/router'
 
-export function Quiz({ provider, onFinish }: { provider: QuestionProvider; onFinish: (s: Session) => Promise<void> }) {
+export function Quiz({ provider, demo, onFinish }: { provider: QuestionProvider; demo: boolean; onFinish: (s: Session) => Promise<void> }) {
   const [session, setSession] = useState<Session>(() => storage.getSession() ?? newSession())
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -39,9 +39,9 @@ export function Quiz({ provider, onFinish }: { provider: QuestionProvider; onFin
     inflight.current = ctrl
     setLoading(true); setError(null)
     try {
-      const { signals, next } = await provider.next(s, ctrl.signal)
+      const { signals, extracted = [], next } = await provider.next(s, ctrl.signal)
       if (ctrl.signal.aborted) return
-      const withSignals = { ...s, signals: [...s.signals, ...signals] }
+      const withSignals = { ...s, signals: [...s.signals, ...signals], extractedFrom: [...(s.extractedFrom ?? []), ...extracted] }
       if (next) return save(appendSteps(withSignals, [{ question: next }]))
       const rest = remainingIpip(withSignals)
       save(rest.length ? appendSteps(withSignals, rest) : { ...withSignals, status: 'done' })
@@ -92,6 +92,12 @@ export function Quiz({ provider, onFinish }: { provider: QuestionProvider; onFin
 
   return (
     <div className="mt-2">
+      {demo && (
+        <p className="no-print mb-4 rounded-2xl bg-ember-soft px-4 py-2.5 text-sm dark:bg-ember/15">
+          وضع تجريبي: الأسئلة ثابتة ومش متكيّفة.{' '}
+          <button className="font-medium text-ember underline underline-offset-4" onClick={() => navigate('/settings')}>حط مفتاح Claude</button>
+        </p>
+      )}
       <ProgressBar current={Math.min(session.cursor + 1, total)} total={total} axis={currentAxis} doneAxes={doneAxes} />
       <div className="mt-8 min-h-[22rem]">
         {step ? (

@@ -6,14 +6,14 @@
 
 > تحليل إرشادي مش تشخيص نفسي.
 
-**رابط الموقع:** (رح ينضاف بعد النشر بالمرحلة 4)
+**رابط الموقع:** `https://<اسم-حسابك>.github.io/compass/` (بعد أول نشر)
 
 ## حالة المشروع
 
 | المرحلة | الحالة |
 |---|---|
 | 1. الهيكل والواجهة ببيانات تجريبية | ✅ |
-| 2. ربط Claude وتوليد الأسئلة التكيفية | ⏳ |
+| 2. ربط Claude وتوليد الأسئلة التكيفية | ✅ |
 | 3. التقرير النهائي والتصدير | ⏳ |
 | 4. النشر على GitHub Pages | ⏳ |
 
@@ -23,11 +23,11 @@
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173/ibda-bihatha/
+npm run dev        # http://localhost:5173/compass/
 npm run build      # بناء نهائي بمجلد dist
 ```
 
-إذا اسم المستودع غير `ibda-bihatha`، غيّر المسار الأساسي:
+إذا اسم المستودع غير `compass`، غيّر المسار الأساسي:
 ```bash
 BASE_PATH=/اسم-المستودع/ npm run build
 ```
@@ -61,4 +61,23 @@ npm run build && npx vite preview --port 4173 &
 NODE_PATH=$(npm root -g) npm run e2e      # بيحتاج Playwright
 ```
 
+`smoke.mjs` بيختبر الوضع التجريبي، و`phase2.mjs` بيختبر الربط مع Claude بـ API وهمي (بدون ما يصرف من رصيدك).
+
 الاختبار بيمر على الرحلة كاملة (موبايل وديسكتوب): الإعدادات، كل أنواع الأسئلة، «غير هيك»، الرجوع وتغيير جواب، الاستكمال بعد إعادة التحميل، التقرير، والتصدير.
+
+## الرفع على GitHub والنشر
+
+1. اعمل مستودع **عام** وفاضي اسمه `compass` على GitHub (بدون README ولا .gitignore).
+2. من مجلد المشروع:
+   ```bash
+   git remote add origin https://github.com/<اسم-حسابك>/compass.git
+   git push -u origin main
+   ```
+3. بالمستودع: **Settings ← Pages ← Build and deployment ← Source** واختار **GitHub Actions**.
+4. كل `push` على `main` بيبني وبينشر لحاله (`.github/workflows/deploy.yml`)، وبيفحص الأسرار قبل البناء. تابع من تبويب **Actions**.
+5. الموقع: `https://<اسم-حسابك>.github.io/compass/`
+
+فعّل فحص الأسرار المحلي قبل كل commit (مرة وحدة بعد الاستنساخ):
+```bash
+git config core.hooksPath .githooks
+```

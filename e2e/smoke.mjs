@@ -4,7 +4,7 @@ import { createRequire } from 'node:module'
 const { chromium, devices } = createRequire(import.meta.url)('playwright')
 import { mkdirSync } from 'node:fs'
 
-const BASE = process.env.E2E_URL ?? 'http://localhost:4173/ibda-bihatha/'
+const BASE = process.env.E2E_URL ?? 'http://localhost:4173/compass/'
 const OUT = process.env.E2E_OUT ?? 'e2e/out'
 mkdirSync(OUT, { recursive: true })
 const assert = (c, m) => { if (!c) throw new Error('FAIL: ' + m) }

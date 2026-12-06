@@ -16,3 +16,7 @@ export const axisLabel = (a: Axis) => AXES.find((x) => x.key === a)?.label ?? a
 /** عدد الأسئلة التكيفية المستهدف (بدون عبارات Mini-IPIP) */
 export const ADAPTIVE_TARGET = 22
 export const ADAPTIVE_MAX = 26
+/** أقل عدد أسئلة تكيفية قبل ما يُسمح للمحلل يقول «خلصنا» */
+export const ADAPTIVE_MIN = 18
+/** الحد الأدنى لكل محور قبل الإنهاء */
+export const AXIS_MIN = 2

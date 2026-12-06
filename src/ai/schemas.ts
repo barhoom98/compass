@@ -8,14 +8,51 @@ export const QuestionSchema = z.object({
   axis,
   question: z.string().min(5),
   type: z.enum(['single', 'multi', 'scale', 'text']),
-  options: z.array(z.string().min(1)).max(5),
+  options: z.array(z.string().min(1).max(90)).max(4),
   allow_other: z.boolean(),
   why_asking: z.string().min(1),
+  scale_labels: z.array(z.string()).max(2),
 }).superRefine((q, ctx) => {
-  if ((q.type === 'single' || q.type === 'multi') && (q.options.length < 3 || q.options.length > 4)) {
-    ctx.addIssue({ code: 'custom', message: 'أسئلة الاختيار بدها 3–4 خيارات (الخيار الأخير «غير هيك» بينضاف تلقائياً)' })
+  const choice = q.type === 'single' || q.type === 'multi'
+  if (choice && (q.options.length < 2 || q.options.length > 4)) {
+    ctx.addIssue({ code: 'custom', message: 'choice questions need 2–4 options (the app appends the "other" option itself, total 3–5)' })
+  }
+  if (choice && new Set(q.options).size !== q.options.length) {
+    ctx.addIssue({ code: 'custom', message: 'options must be unique' })
+  }
+  if (choice && q.options.some((o) => /غير هيك|غير ذلك|أخرى|other/i.test(o))) {
+    ctx.addIssue({ code: 'custom', message: 'do not include an "other" option; the app adds it' })
+  }
+  if (!choice && q.options.length > 0) {
+    ctx.addIssue({ code: 'custom', message: 'scale/text questions must have an empty options array' })
+  }
+  if (q.type === 'scale' && q.scale_labels.length !== 2) {
+    ctx.addIssue({ code: 'custom', message: 'scale questions need exactly 2 scale_labels [low, high]' })
   }
 })
+
+/**
+ * الشكل اللي بنطلبه من Haiku عن طريق structured outputs.
+ * بدون قيود معقدة هون (عشان يتحول لـ JSON Schema)، والتحقق الدقيق بـ QuestionSchema فوق.
+ */
+export const NextStepSchema = z.object({
+  signals: z.array(z.object({
+    kind: z.enum(['skill', 'motive', 'fear', 'constraint']),
+    text: z.string(),
+  })),
+  done: z.boolean(),
+  question: z.object({
+    id: z.string(),
+    axis,
+    question: z.string(),
+    type: z.enum(['single', 'multi', 'scale', 'text']),
+    options: z.array(z.string()),
+    allow_other: z.boolean(),
+    why_asking: z.string(),
+    scale_labels: z.array(z.string()),
+  }).nullable(),
+})
+export type NextStep = z.infer<typeof NextStepSchema>
 
 const score5 = z.number().int().min(1).max(5)
 const evidence = z.string().min(1)

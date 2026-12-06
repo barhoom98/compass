@@ -58,5 +58,7 @@ export interface Session {
   signals: Signal[]
   /** أجوبة IPIP محفوظة حتى لو انمسحت خطوات بعد الرجوع، عشان ما تنعاد */
   ipipMemory: Record<string, Answer>
+  /** أسئلة تكيفية انطلعت منها إشارات (عشان ما نعيد الاستخراج) */
+  extractedFrom?: string[]
   status: 'in_progress' | 'done'
 }
